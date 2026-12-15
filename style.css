@@ -612,7 +612,7 @@ body.home-video-page::before { display: none; }
 .home-video-page .portfolio { position: relative; z-index: 1; }
 
 .home-video-page .home-background {
-    background: #263943 url('home-background-poster.jpg') center / cover no-repeat;
+    background: #263943 url('home-background-poster%20%281%29.jpg') center / cover no-repeat;
 }
 .home-video-page .home-background video { opacity: 0; }
 .home-video-page .home-background video.is-playing { opacity: 1; }
