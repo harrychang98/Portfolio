@@ -7,13 +7,13 @@
 
     <title>Harry Chang | Portfolio</title>
 
-    <link rel="stylesheet" href="style.css?v=home-video-2">
+    <link rel="stylesheet" href="style.css?v=home-video-4">
 </head>
 
 
 <body class="home-video-page">
     <div class="home-background" aria-hidden="true">
-        <video id="home-video" autoplay muted loop playsinline preload="auto" tabindex="-1">
+        <video id="home-video" poster="home-background-poster%20%281%29.jpg" autoplay muted loop playsinline preload="auto" tabindex="-1">
             <source src="home-background.mp4" type="video/mp4">
         </video>
     </div>
@@ -69,6 +69,10 @@
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
         video.muted = true;
         video.defaultMuted = true;
+        const show = () => video.classList.add('is-playing');
+        const hide = () => video.classList.remove('is-playing');
+        video.addEventListener('playing', show);
+        ['pause', 'error', 'emptied', 'waiting'].forEach(event => video.addEventListener(event, hide));
         const restart = () => {
             if (video.currentTime >= 15) video.currentTime = 0;
         };
@@ -82,7 +86,7 @@
         }
         const play = () => {
             if (reduced.matches) { video.pause(); return; }
-            video.play().catch(() => {});
+            video.play().catch(hide);
         };
         video.addEventListener('canplay', play, { once: true });
         reduced.addEventListener('change', play);
