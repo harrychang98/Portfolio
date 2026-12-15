@@ -620,13 +620,13 @@ body.home-video-page::before { display: none; }
 /* Home typography: replace local font files to change typefaces. */
 @font-face {
     font-family: 'Home Korean';
-    src: url('fonts/korean.ttf') format('truetype');
+    src: url('korean.ttf') format('truetype');
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: 'Home English';
-    src: url('fonts/english.ttf') format('truetype');
+    src: url('english.ttf') format('truetype');
     font-weight: 400;
     font-display: swap;
 }
