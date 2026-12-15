@@ -585,7 +585,7 @@ body.home-video-page::before { display: none; }
 .home-video-page .home-background {
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     overflow: hidden;
     pointer-events: none;
     background: #263943;
@@ -608,3 +608,5 @@ body.home-video-page::before { display: none; }
 @media (prefers-reduced-motion: reduce) {
     .home-video-page .home-background video { display: none; }
 }
+
+.home-video-page .portfolio { position: relative; z-index: 1; }
