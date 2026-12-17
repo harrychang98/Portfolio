@@ -358,6 +358,13 @@ const galleryRestartDelay = 2000;
 
 let galleryRestartTimer = null;
 
+// Prevent the gallery from scrolling past the last photograph.
+function setGalleryPosition(position) {
+    const minPosition = Math.min(0, galleryViewport.clientHeight - modelGallery.offsetHeight);
+    galleryPosition = Math.max(minPosition, Math.min(0, position));
+    modelGallery.style.transform = `translateY(${galleryPosition}px)`;
+}
+
 
 // ========================================
 // 자동 이동
@@ -381,12 +388,7 @@ function moveGallery(currentTime) {
     // 자동 재생 중일 때만 이동
     if (galleryAutoPlay) {
 
-        galleryPosition -=
-            gallerySpeed * deltaTime;
-
-
-        modelGallery.style.transform =
-            `translateY(${galleryPosition}px)`;
+        setGalleryPosition(galleryPosition - gallerySpeed * deltaTime);
 
     }
 
@@ -437,15 +439,7 @@ galleryViewport.addEventListener(
 
 
         // 마우스 휠 방향에 따라 갤러리 이동
-        galleryPosition -= event.deltaY;
-
-if (galleryPosition > 80) {
-    galleryPosition = 80;
-}
-
-
-        modelGallery.style.transform =
-            `translateY(${galleryPosition}px)`;
+        setGalleryPosition(galleryPosition - event.deltaY);
 
 
         // 페이지 자체가 스크롤되지 않도록 함
@@ -454,3 +448,76 @@ if (galleryPosition > 80) {
     },
     { passive: false }
 );
+
+// ========================================
+// 모바일: 손가락으로 위아래 움직이기
+// ========================================
+
+// Allow pinch zoom, but handle vertical drags in the gallery itself.
+galleryViewport.style.touchAction = 'pan-x pinch-zoom';
+
+let galleryTouch = null;
+let suppressTouchClick = false;
+let touchClickTimer = null;
+
+galleryViewport.addEventListener('touchstart', function (event) {
+    if (event.touches.length !== 1 || galleryTouch !== null) return;
+
+    const touch = event.touches[0];
+    galleryTouch = {
+        id: touch.identifier,
+        x: touch.clientX,
+        y: touch.clientY,
+        lastY: touch.clientY,
+        dragging: false
+    };
+
+    clearTimeout(touchClickTimer);
+    suppressTouchClick = false;
+    clearTimeout(galleryRestartTimer);
+    galleryAutoPlay = false;
+}, { passive: true });
+
+galleryViewport.addEventListener('touchmove', function (event) {
+    if (!galleryTouch || event.touches.length !== 1) return;
+
+    const touch = Array.from(event.touches).find(t => t.identifier === galleryTouch.id);
+    if (!touch) return;
+
+    const totalY = touch.clientY - galleryTouch.y;
+    const totalX = touch.clientX - galleryTouch.x;
+
+    // A normal tap must still open the photo detail.
+    if (!galleryTouch.dragging) {
+        if (Math.abs(totalY) < 6 || Math.abs(totalY) < Math.abs(totalX)) return;
+        galleryTouch.dragging = true;
+        suppressTouchClick = true;
+    }
+
+    if (event.cancelable) event.preventDefault();
+    setGalleryPosition(galleryPosition + touch.clientY - galleryTouch.lastY);
+    galleryTouch.lastY = touch.clientY;
+}, { passive: false });
+
+function finishGalleryTouch(event) {
+    if (!galleryTouch) return;
+    if (!Array.from(event.changedTouches).some(t => t.identifier === galleryTouch.id)) return;
+
+    galleryTouch = null;
+    restartGalleryAutoPlay();
+    clearTimeout(touchClickTimer);
+    touchClickTimer = setTimeout(function () {
+        suppressTouchClick = false;
+    }, 400);
+}
+
+galleryViewport.addEventListener('touchend', finishGalleryTouch, { passive: true });
+galleryViewport.addEventListener('touchcancel', finishGalleryTouch, { passive: true });
+
+// Some mobile browsers generate a click after a drag; do not open a photo.
+galleryViewport.addEventListener('click', function (event) {
+    if (!suppressTouchClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressTouchClick = false;
+}, true);
