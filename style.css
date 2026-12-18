@@ -633,3 +633,11 @@ body.home-video-page::before { display: none; }
 .home-video-page .portfolio { font-family: 'Home English', 'Home Korean', 'Pretendard', sans-serif; }
 .home-video-page .intro h1 { font-family: 'Home Korean', 'Pretendard', sans-serif; }
 .home-video-page .home-hanja { font-family: 'Pretendard', sans-serif; }
+
+/* Home mobile: move the social links lower, leaving the portfolio menu unchanged. */
+@media (max-width: 768px) {
+    .home-video-page .main-social-links {
+        margin-top: calc(40px + 21vh);
+        margin-top: calc(40px + 21svh);
+    }
+}
